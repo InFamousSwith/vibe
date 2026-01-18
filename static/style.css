@@ -1,0 +1,468 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    /* Вертикальный формат для TikTok/Instagram */
+    aspect-ratio: 9 / 16;
+}
+
+.container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    background: #000;
+}
+
+/* Видео с камеры - на весь экран */
+#cameraVideo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    background: #000;
+    transform: scaleX(-1); /* Зеркальное отображение для естественности */
+    /* Оптимизация производительности */
+    will-change: transform;
+    transform-origin: center;
+    image-rendering: auto;
+}
+
+/* Если камера не доступна, показываем градиентный фон */
+body.no-camera .container {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Оверлей поверх видео */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+/* Счетчик очков вверху - БЕЗ затемнений */
+.score-overlay {
+    background: transparent;
+    padding: 15px 25px;
+    border-radius: 0 0 25px 25px;
+    display: inline-block;
+    color: white;
+    font-size: 1.3em;
+    font-weight: bold;
+    margin: 0 auto;
+    margin-top: 0;
+    pointer-events: auto;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.8);
+}
+
+.score {
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+    font-size: 1.2em;
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.score-pop {
+    animation: score-pop 0.5s ease-out;
+}
+
+/* Оверлей со словами (внизу) - БЕЗ затемнений */
+.word-overlay {
+    background: transparent;
+    padding: 30px 20px 25px;
+    text-align: center;
+    width: 100%;
+    pointer-events: auto;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.word-main {
+    font-size: 4em;
+    font-weight: bold;
+    color: white;
+    text-shadow: 3px 3px 12px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.9), 0 0 60px rgba(0,0,0,0.7);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    animation: pulse 2s ease-in-out infinite, glow 3s ease-in-out infinite;
+    line-height: 1.2;
+    transition: all 0.3s ease;
+}
+
+.word-transcription {
+    font-size: 1.8em;
+    color: #ffd700;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.95), 0 0 25px rgba(0,0,0,0.8);
+    font-style: italic;
+    margin-top: -10px;
+}
+
+.word-translation {
+    font-size: 1.5em;
+    color: white;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.95), 0 0 25px rgba(0,0,0,0.8);
+    margin-top: 5px;
+}
+
+.record-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50px;
+    padding: 18px 35px;
+    color: white;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102,126,234,0.5), 0 0 40px rgba(102,126,234,0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    animation: float 3s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.record-btn::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+    transform: rotate(45deg);
+    animation: shine 3s infinite;
+}
+
+@keyframes shine {
+    0% {
+        left: -50%;
+    }
+    100% {
+        left: 150%;
+    }
+}
+
+.record-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 15px 40px rgba(102,126,234,0.7);
+}
+
+.record-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.record-btn.recording {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    animation: pulse-red 1s ease-in-out infinite;
+}
+
+.mic-icon {
+    font-size: 1.5em;
+    animation: mic-pulse 1.5s ease-in-out infinite;
+}
+
+.recording-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #ff6b6b;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-top: 10px;
+}
+
+.pulse {
+    width: 20px;
+    height: 20px;
+    background: #ff6b6b;
+    border-radius: 50%;
+    animation: pulse-dot 1s ease-in-out infinite;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 20px;
+    border-radius: 20px;
+    animation: slideUp 0.5s ease-out;
+    width: 90%;
+    max-width: 400px;
+}
+
+.result.correct {
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+    color: white;
+    box-shadow: 0 0 30px rgba(86, 171, 47, 0.6), 0 0 60px rgba(86, 171, 47, 0.4);
+    animation: bounce-in 0.6s ease-out, glow-success 2s ease-in-out infinite;
+}
+
+.result.incorrect {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    color: white;
+    box-shadow: 0 0 30px rgba(255, 107, 107, 0.6), 0 0 60px rgba(255, 107, 107, 0.4);
+    animation: bounce-in 0.6s ease-out;
+}
+
+@keyframes glow-success {
+    0%, 100% {
+        box-shadow: 0 0 30px rgba(86, 171, 47, 0.6), 0 0 60px rgba(86, 171, 47, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 50px rgba(86, 171, 47, 0.9), 0 0 100px rgba(86, 171, 47, 0.6);
+    }
+}
+
+.result-icon {
+    font-size: 3.5em;
+    margin-bottom: 10px;
+    animation: bounce-in 0.5s ease-out;
+}
+
+.result-text {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.recognized-text {
+    font-size: 1em;
+    opacity: 0.9;
+    font-style: italic;
+}
+
+/* Прогресс внизу - БЕЗ затемнений */
+.progress-overlay {
+    width: 100%;
+    padding: 15px 20px;
+    background: transparent;
+    pointer-events: auto;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #56ab2f 0%, #a8e063 100%);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+    box-shadow: 0 0 10px rgba(86, 171, 47, 0.5);
+}
+
+.progress-text {
+    color: white;
+    font-size: 1em;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.9), 0 0 15px rgba(0,0,0,0.7);
+}
+
+#confettiCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* Анимации */
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes pulse-red {
+    0%, 100% {
+        box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+    }
+    50% {
+        box-shadow: 0 10px 50px rgba(255, 107, 107, 0.8);
+    }
+}
+
+@keyframes mic-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+@keyframes pulse-dot {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.5);
+        opacity: 0.7;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bounce-in {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Новые анимации для вирусного эффекта */
+@keyframes success-pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.3) rotate(5deg);
+        text-shadow: 0 0 50px rgba(86, 171, 47, 1), 0 0 100px rgba(86, 171, 47, 0.8);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    10%, 30%, 50%, 70%, 90% {
+        transform: translateX(-10px);
+    }
+    20%, 40%, 60%, 80% {
+        transform: translateX(10px);
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        text-shadow: 3px 3px 12px rgba(0,0,0,0.95), 0 0 40px rgba(0,0,0,0.9);
+    }
+    50% {
+        text-shadow: 3px 3px 12px rgba(0,0,0,0.95), 0 0 60px rgba(102,126,234,0.8), 0 0 80px rgba(102,126,234,0.6);
+    }
+}
+
+@keyframes rainbow {
+    0% { color: #ff6b6b; }
+    16% { color: #f9ca24; }
+    33% { color: #6c5ce7; }
+    50% { color: #4ecdc4; }
+    66% { color: #45b7d1; }
+    83% { color: #a29bfe; }
+    100% { color: #ff6b6b; }
+}
+
+@keyframes score-pop {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.5) rotate(10deg);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Адаптивность для вертикального формата */
+@media (orientation: portrait) {
+    .word-main {
+        font-size: 3.5em;
+    }
+    
+    .word-transcription {
+        font-size: 1.5em;
+    }
+    
+    .word-translation {
+        font-size: 1.3em;
+    }
+}
+
+@media (max-width: 480px) {
+    .word-main {
+        font-size: 2.8em;
+    }
+    
+    .word-transcription {
+        font-size: 1.3em;
+    }
+    
+    .word-translation {
+        font-size: 1.1em;
+    }
+    
+    .record-btn {
+        padding: 15px 25px;
+        font-size: 1em;
+    }
+}

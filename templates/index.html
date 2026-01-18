@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎯 Учим слова голосом!</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <video id="cameraVideo" autoplay playsinline muted style="display: none;"></video>
+        
+        <div class="overlay">
+            <div class="score-overlay">
+                <span class="score-label">Очки:</span>
+                <span class="score" id="score">0</span>
+            </div>
+
+            <div class="word-overlay" id="wordOverlay">
+                <div class="word-main" id="wordText">Загрузка...</div>
+                <div class="word-transcription" id="wordTranscription">[транскрипция]</div>
+                <div class="word-translation" id="wordTranslation">Перевод</div>
+                
+                <button class="record-btn" id="recordBtn">
+                    <span class="mic-icon">🎤</span>
+                    <span class="btn-text">Нажми и говори</span>
+                </button>
+
+                <div class="recording-indicator" id="recordingIndicator" style="display: none;">
+                    <div class="pulse"></div>
+                    <span>Записываю...</span>
+                </div>
+
+                <div class="result" id="result" style="display: none;">
+                    <div class="result-icon" id="resultIcon"></div>
+                    <div class="result-text" id="resultText"></div>
+                    <div class="recognized-text" id="recognizedText"></div>
+                </div>
+            </div>
+
+            <div class="progress-overlay">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="currentWord">0</span> / <span id="totalWords">0</span>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="confettiCanvas"></canvas>
+    </div>
+
+    <audio id="successSound" preload="none"></audio>
+    <audio id="errorSound" preload="none"></audio>
+    <audio id="recordSound" preload="none"></audio>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
+
